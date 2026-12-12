@@ -38,7 +38,7 @@
     h1, h2, h3 { margin: 0 0 8px; }
     p { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
     label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
-    input[type="text"], input[type="password"] {
+    input[type="text"] {
       width: 100%;
       background: var(--card2);
       color: var(--text);
@@ -135,13 +135,8 @@
       <label for="workerUrl">Worker API URL</label>
       <input id="workerUrl" type="text" value="https://aloozstorage.alozfam.workers.dev" />
 
-      <label for="apiKey">Bucket API Key</label>
-      <input id="apiKey" type="password" placeholder="YOUR_BUCKET_API_KEY" />
-
       <div class="row">
         <button id="btnCheck" type="button">1. Check API Connection</button>
-        <button id="btnSave" class="sec" type="button">Save Config</button>
-        <button id="btnToggleKey" class="sec" type="button">Show / Hide Key</button>
       </div>
 
       <div id="statusBox" class="status-box">অবস্থা: কানেকশন চেক করার জন্য প্রস্তুত</div>
@@ -189,10 +184,9 @@
   </main>
 
   <script>
+    // Secret / Build / Server environment থেকে injected Key এখানে বসান
+    const BUCKET_API_KEY = "__ALOOZ_API_KEY__";
     const $ = (id) => document.getElementById(id);
-
-    $("workerUrl").value = localStorage.getItem("alooz_test_url") || "https://aloozstorage.alozfam.workers.dev";
-    $("apiKey").value = localStorage.getItem("alooz_test_key") || "";
 
     function setStatus(text, type = "") {
       const box = $("statusBox");
@@ -205,18 +199,8 @@
     }
 
     function getKey() {
-      return ($("apiKey").value || "").trim();
+      return (BUCKET_API_KEY || "").trim();
     }
-
-    $("btnSave").onclick = () => {
-      localStorage.setItem("alooz_test_url", getBaseUrl());
-      localStorage.setItem("alooz_test_key", getKey());
-      setStatus("কনফিগারেশন ব্রাউজারে সেভ হয়েছে ✓", "ok");
-    };
-
-    $("btnToggleKey").onclick = () => {
-      $("apiKey").type = $("apiKey").type === "password" ? "text" : "password";
-    };
 
     $("btnCheck").onclick = async () => {
       const base = getBaseUrl();
@@ -238,7 +222,9 @@
       const file = $(inputId).files[0];
 
       if (!base) return setStatus("Worker API URL দিন", "err");
-      if (!key) return setStatus("Bucket API Key দিন", "err");
+      if (!key || key === "__ALOOZ_API_KEY__") {
+        return setStatus("BUCKET_API_KEY Secret সেট করা নেই", "err");
+      }
       if (!file) return setStatus(`আগে একটি ${label} ফাইল সিলেক্ট করুন`, "err");
 
       const btn = $(btnId);
