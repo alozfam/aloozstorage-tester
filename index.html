@@ -6,172 +6,244 @@
   <title>AloozStorage — API Upload Tester</title>
   <style>
     :root {
-      --bg: #080c16;
-      --card: #111827;
-      --card2: #0b1120;
-      --border: rgba(148, 163, 184, 0.2);
-      --text: #f8fafc;
+      --bg: #070a12;
+      --card: rgba(17, 24, 39, 0.9);
+      --card2: #0f1626;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent2: #818cf8;
       --ok: #22c55e;
       --err: #ef4444;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, sans-serif; }
     body {
-      margin: 0; background: var(--bg); color: var(--text);
-      padding: 20px 14px 60px; display: flex; justify-content: center;
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, #131c36, var(--bg) 55%);
+      color: var(--text);
+      padding: 20px 14px 60px;
+      display: flex;
+      justify-content: center;
     }
-    .container { width: 100%; max-width: 720px; display: grid; gap: 16px; }
+    .wrap { width: 100%; max-width: 740px; display: grid; gap: 16px; }
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      backdrop-filter: blur(12px);
     }
-    h1 { margin: 0 0 6px; font-size: 20px; }
-    p { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; }
+    h1, h2, h3 { margin: 0 0 8px; }
+    p { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
     label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
     input[type="text"], input[type="password"] {
-      width: 100%; background: var(--card2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; font-size: 13.5px; margin-bottom: 12px; outline: none;
+      width: 100%;
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      margin-bottom: 12px;
+      outline: none;
     }
     input:focus { border-color: var(--accent); }
-    .upload-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px; margin-top: 8px;
-    }
-    .up-box {
-      background: var(--card2); border: 1px dashed var(--border);
-      border-radius: 14px; padding: 14px; text-align: center;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .up-box strong { font-size: 14px; }
-    .up-box span { font-size: 12px; color: var(--muted); }
-    input[type="file"] { font-size: 12px; color: var(--muted); width: 100%; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     button {
       background: linear-gradient(135deg, var(--accent), var(--accent2));
-      color: #03111d; border: 0; border-radius: 10px;
-      padding: 9px 14px; font-weight: 700; font-size: 13px; cursor: pointer;
+      color: #04101c;
+      border: 0;
+      border-radius: 11px;
+      padding: 10px 15px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.sec {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
     }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
-    button.sec { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .status {
-      padding: 10px 12px; border-radius: 10px; font-size: 13px;
-      background: var(--card2); border: 1px solid var(--border);
+    .status-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card2);
+      font-size: 13px;
+      word-break: break-word;
     }
-    .ok { color: var(--ok); border-color: rgba(34, 197, 94, 0.4); }
-    .err { color: var(--err); border-color: rgba(239, 68, 68, 0.4); }
-    .result-item {
-      background: var(--card2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px; margin-top: 12px;
-      display: grid; gap: 10px;
+    .ok { color: var(--ok); border-color: rgba(34, 197, 94, 0.35); }
+    .err { color: var(--err); border-color: rgba(239, 68, 68, 0.35); }
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
     }
-    .preview {
-      max-width: 100%; max-height: 240px; border-radius: 10px;
-      background: #000; object-fit: contain;
+    .slot {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    .url-row { display: flex; gap: 8px; align-items: center; }
-    .url-row input { margin: 0; font-family: monospace; font-size: 12px; }
+    .slot input[type="file"] {
+      font-size: 12px;
+      color: var(--muted);
+      max-width: 100%;
+    }
+    .result-box {
+      margin-top: 14px;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+    code {
+      display: block;
+      background: #060911;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px;
+      font-size: 12px;
+      color: #bae6fd;
+      word-break: break-all;
+    }
+    .preview-media {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 10px;
+      background: #000;
+      object-fit: contain;
+    }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card">
+  <main class="wrap">
+    <section class="card">
       <h1>🥔 AloozStorage API Connection Tester</h1>
       <p>Pic, Video এবং Zip ফাইল আপলোড করে আপনার Worker ও Telegram স্টোরেজ যাচাই করুন।</p>
 
-      <label>Worker API URL</label>
-      <input type="text" id="workerUrl" value="https://aloozstorage.alozfam.workers.dev" />
+      <label for="workerUrl">Worker API URL</label>
+      <input id="workerUrl" type="text" value="https://aloozstorage.alozfam.workers.dev" />
 
-      <label>Bucket API Key (sk_live_...)</label>
-      <input type="text" id="apiKey" placeholder="YOUR_BUCKET_API_KEY" />
+      <label for="apiKey">Bucket API Key</label>
+      <input id="apiKey" type="password" placeholder="YOUR_BUCKET_API_KEY" />
 
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="sec" id="btnPing">1. Check API Connection</button>
-        <button type="button" class="sec" id="btnSaveCfg">Save Config</button>
+      <div class="row">
+        <button id="btnCheck" type="button">1. Check API Connection</button>
+        <button id="btnSave" class="sec" type="button">Save Config</button>
+        <button id="btnToggleKey" class="sec" type="button">Show / Hide Key</button>
       </div>
-      <div id="connStatus" class="status" style="margin-top:12px">অবস্থা: কানেকশন চেক করার জন্য প্রস্তুত</div>
-    </div>
 
-    <div class="card">
-      <h1>2. Test File Uploads (Pic / Vdo / Zip)</h1>
+      <div id="statusBox" class="status-box">অবস্থা: কানেকশন চেক করার জন্য প্রস্তুত</div>
+    </section>
+
+    <section class="card">
+      <h2>2. Test File Uploads (Pic / Vdo / Zip)</h2>
       <p>যেকোনো ক্যাটাগরি থেকে ফাইল বেছে আপলোড বাটনে চাপুন (সর্বোচ্চ 20 MB)।</p>
 
       <div class="upload-grid">
-        <div class="up-box">
+        <div class="slot">
           <strong>🖼️ Picture (Pic)</strong>
-          <span>JPG, PNG, WEBP, GIF</span>
-          <input type="file" id="picFile" accept="image/*" />
-          <button type="button" onclick="uploadTest('picFile', 'Picture')">Upload Pic</button>
+          <span style="font-size:12px;color:var(--muted)">JPG, PNG, WEBP, GIF</span>
+          <input id="filePic" type="file" accept="image/*" />
+          <button id="btnPic" type="button">Upload Pic</button>
         </div>
 
-        <div class="up-box">
-          <strong>🎬 Video (Vdo)</strong>
-          <span>MP4, WEBM, MOV</span>
-          <input type="file" id="vdoFile" accept="video/*" />
-          <button type="button" onclick="uploadTest('vdoFile', 'Video')">Upload Vdo</button>
+        <div class="slot">
+          <strong>🎞️ Video (Vdo)</strong>
+          <span style="font-size:12px;color:var(--muted)">MP4, WEBM, MOV</span>
+          <input id="fileVdo" type="file" accept="video/*" />
+          <button id="btnVdo" type="button">Upload Vdo</button>
         </div>
 
-        <div class="up-box">
+        <div class="slot">
           <strong>📦 Archive / File (Zip)</strong>
-          <span>ZIP, RAR, PDF, Any</span>
-          <input type="file" id="zipFile" accept=".zip,.rar,.7z,*/*" />
-          <button type="button" onclick="uploadTest('zipFile', 'Zip/File')">Upload Zip</button>
+          <span style="font-size:12px;color:var(--muted)">ZIP, RAR, PDF, Any</span>
+          <input id="fileZip" type="file" />
+          <button id="btnZip" type="button">Upload Zip</button>
         </div>
       </div>
 
-      <div id="results"></div>
-    </div>
-  </div>
+      <div id="resultBox" class="result-box hidden">
+        <strong class="ok" id="resultTitle">সফলভাবে আপলোড হয়েছে ✓</strong>
+        <code id="resultUrl"></code>
+        <div id="previewWrap"></div>
+        <div class="row">
+          <button id="btnCopyUrl" type="button">Copy URL</button>
+          <a id="openLink" href="#" target="_blank" style="text-decoration:none">
+            <button class="sec" type="button">Open Link</button>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <script>
     const $ = (id) => document.getElementById(id);
 
-    // Load saved settings
-    if (localStorage.getItem("alooz_test_url")) $("workerUrl").value = localStorage.getItem("alooz_test_url");
-    if (localStorage.getItem("alooz_test_key")) $("apiKey").value = localStorage.getItem("alooz_test_key");
+    $("workerUrl").value = localStorage.getItem("alooz_test_url") || "https://aloozstorage.alozfam.workers.dev";
+    $("apiKey").value = localStorage.getItem("alooz_test_key") || "";
 
     function setStatus(text, type = "") {
-      const el = $("connStatus");
-      el.textContent = text;
-      el.className = "status " + type;
+      const box = $("statusBox");
+      box.textContent = text;
+      box.className = "status-box " + type;
     }
 
-    $("btnSaveCfg").onclick = () => {
-      localStorage.setItem("alooz_test_url", $("workerUrl").value.trim());
-      localStorage.setItem("alooz_test_key", $("apiKey").value.trim());
+    function getBaseUrl() {
+      return ($("workerUrl").value || "").trim().replace(/\/+$/, "");
+    }
+
+    function getKey() {
+      return ($("apiKey").value || "").trim();
+    }
+
+    $("btnSave").onclick = () => {
+      localStorage.setItem("alooz_test_url", getBaseUrl());
+      localStorage.setItem("alooz_test_key", getKey());
       setStatus("কনফিগারেশন ব্রাউজারে সেভ হয়েছে ✓", "ok");
     };
 
-    $("btnPing").onclick = async () => {
-      const base = $("workerUrl").value.trim().replace(/\/+$/, "");
-      if (!base) return setStatus("আগে Worker URL দিন", "err");
-      setStatus("Worker চেক করা হচ্ছে...");
+    $("btnToggleKey").onclick = () => {
+      $("apiKey").type = $("apiKey").type === "password" ? "text" : "password";
+    };
+
+    $("btnCheck").onclick = async () => {
+      const base = getBaseUrl();
+      if (!base) return setStatus("আগে Worker API URL দিন", "err");
+      setStatus("Worker কানেকশন চেক করা হচ্ছে...");
       try {
         const res = await fetch(base + "/");
         const txt = await res.text();
-        if (res.ok) {
-          setStatus(`API অনলাইন আছে ✓ (Response: ${txt.slice(0, 60)})`, "ok");
-        } else {
-          setStatus(`Worker সাড়া দিয়েছে কিন্তু স্ট্যাটাস: ${res.status}`, "err");
-        }
-      } catch (e) {
-        setStatus("কানেকশন ব্যর্থ: " + e.message, "err");
+        if (!res.ok) throw new Error(txt || "HTTP " + res.status);
+        setStatus("API অনলাইন আছে: " + txt, "ok");
+      } catch (err) {
+        setStatus("কানেকশন ব্যর্থ: " + (err.message || err), "err");
       }
     };
 
-    async function uploadTest(inputId, label) {
-      const base = $("workerUrl").value.trim().replace(/\/+$/, "");
-      const key = $("apiKey").value.trim();
+    async function uploadCategory(inputId, btnId, label) {
+      const base = getBaseUrl();
+      const key = getKey();
       const file = $(inputId).files[0];
 
       if (!base) return setStatus("Worker API URL দিন", "err");
-      if (!key) return setStatus("আগে আপনার sk_live_... API Key দিন", "err");
+      if (!key) return setStatus("Bucket API Key দিন", "err");
       if (!file) return setStatus(`আগে একটি ${label} ফাইল সিলেক্ট করুন`, "err");
 
-      localStorage.setItem("alooz_test_url", base);
-      localStorage.setItem("alooz_test_key", key);
-      setStatus(`${label} (${file.name}) আপলোড হচ্ছে...`);
+      const btn = $(btnId);
+      btn.disabled = true;
+      setStatus(`${label} আপলোড হচ্ছে...`);
 
       try {
         const fd = new FormData();
@@ -185,56 +257,51 @@
 
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(data.error || `HTTP ${res.status} Error`);
+          throw new Error(data.error || "Upload failed (" + res.status + ")");
         }
 
         setStatus(`${label} সফলভাবে আপলোড হয়েছে ✓`, "ok");
-        renderResult(file, data);
-      } catch (e) {
-        setStatus(`${label} আপলোড ব্যর্থ: ${e.message}`, "err");
+        $("resultBox").classList.remove("hidden");
+        $("resultTitle").textContent = `${label} সফলভাবে আপলোড হয়েছে ✓`;
+        $("resultUrl").textContent = data.url || "";
+        $("openLink").href = data.url || "#";
+
+        const wrap = $("previewWrap");
+        wrap.innerHTML = "";
+        if ((file.type || "").startsWith("image/") && data.url) {
+          const img = document.createElement("img");
+          img.src = data.url;
+          img.className = "preview-media";
+          img.alt = file.name;
+          wrap.appendChild(img);
+        } else if ((file.type || "").startsWith("video/") && data.url) {
+          const vid = document.createElement("video");
+          vid.src = data.url;
+          vid.controls = true;
+          vid.className = "preview-media";
+          wrap.appendChild(vid);
+        }
+      } catch (err) {
+        setStatus(`${label} আপলোড ব্যর্থ: ` + (err.message || err), "err");
+      } finally {
+        btn.disabled = false;
       }
     }
 
-    function renderResult(file, data) {
-      const box = document.createElement("div");
-      box.className = "result-item";
+    $("btnPic").onclick = () => uploadCategory("filePic", "btnPic", "Picture");
+    $("btnVdo").onclick = () => uploadCategory("fileVdo", "btnVdo", "Video");
+    $("btnZip").onclick = () => uploadCategory("fileZip", "btnZip", "Archive / File");
 
-      let previewHtml = "";
-      if (file.type.startsWith("image/")) {
-        previewHtml = `<img class="preview" src="${data.url}" alt="Uploaded Pic" />`;
-      } else if (file.type.startsWith("video/")) {
-        previewHtml = `<video class="preview" src="${data.url}" controls></video>`;
-      } else {
-        previewHtml = `<div style="font-size:13px;color:var(--accent)">📄 ফাইল সংরক্ষিত হয়েছে: <b>${file.name}</b></div>`;
-      }
-
-      box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <strong style="color:var(--ok)">✓ ${file.name}</strong>
-          <span style="font-size:12px;color:var(--muted)">${(file.size / 1024).toFixed(1)} KB</span>
-        </div>
-        ${previewHtml}
-        <div class="url-row">
-          <input type="text" readonly value="${data.url}" />
-          <button type="button" onclick="copyUrl(this, '${data.url}')">Copy</button>
-          <a href="${data.url}" target="_blank"><button type="button" class="sec">Open</button></a>
-        </div>
-      `;
-      $("results").prepend(box);
-    }
-
-    async function copyUrl(btn, url) {
+    $("btnCopyUrl").onclick = async () => {
+      const url = $("resultUrl").textContent.trim();
+      if (!url) return;
       try {
         await navigator.clipboard.writeText(url);
+        setStatus("ফাইল লিংক কপি হয়েছে ✓", "ok");
       } catch {
-        const inp = btn.parentElement.querySelector("input");
-        inp.select();
-        document.execCommand("copy");
+        setStatus("লিংক কপি করা যায়নি, বক্স থেকে ম্যানুয়ালি কপি করুন", "err");
       }
-      const old = btn.textContent;
-      btn.textContent = "Copied ✓";
-      setTimeout(() => (btn.textContent = old), 1400);
-    }
+    };
   </script>
 </body>
 </html>
