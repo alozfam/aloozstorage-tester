@@ -1,9 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "aloozstorage-tester",
-  "main": "src/index.js",
-  "compatibility_date": "2026-12-08",
-  "assets": {
-    "directory": "."
-  }
+  "main": "worker.js",
+  "compatibility_date": "2026-12-08"
 }
