@@ -1,0 +1,19 @@
+name: AloozStorage Secret Upload Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create test file
+        run: echo "Hello from GitHub Actions Secret" > test-note.txt
+
+      - name: Upload file to AloozStorage
+        env:
+          ALOOZ_API_KEY: ${{ secrets.ALOOZ_API_KEY }}
+        run: |
+          curl -i -s -X POST "https://aloozstorage.alozfam.workers.dev/v1/upload" \
+            -H "X-API-Key: $ALOOZ_API_KEY" \
+            -F "file=@test-note.txt"
