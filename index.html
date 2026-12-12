@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AloozStorage — API Upload Tester</title>
+  <style>
+    :root {
+      --bg: #080c16;
+      --card: #111827;
+      --card2: #0b1120;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #818cf8;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      padding: 20px 14px 60px; display: flex; justify-content: center;
+    }
+    .container { width: 100%; max-width: 720px; display: grid; gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px;
+    }
+    h1 { margin: 0 0 6px; font-size: 20px; }
+    p { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; }
+    label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+    input[type="text"], input[type="password"] {
+      width: 100%; background: var(--card2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 13.5px; margin-bottom: 12px; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .upload-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px; margin-top: 8px;
+    }
+    .up-box {
+      background: var(--card2); border: 1px dashed var(--border);
+      border-radius: 14px; padding: 14px; text-align: center;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .up-box strong { font-size: 14px; }
+    .up-box span { font-size: 12px; color: var(--muted); }
+    input[type="file"] { font-size: 12px; color: var(--muted); width: 100%; }
+    button {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #03111d; border: 0; border-radius: 10px;
+      padding: 9px 14px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.sec { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .status {
+      padding: 10px 12px; border-radius: 10px; font-size: 13px;
+      background: var(--card2); border: 1px solid var(--border);
+    }
+    .ok { color: var(--ok); border-color: rgba(34, 197, 94, 0.4); }
+    .err { color: var(--err); border-color: rgba(239, 68, 68, 0.4); }
+    .result-item {
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-top: 12px;
+      display: grid; gap: 10px;
+    }
+    .preview {
+      max-width: 100%; max-height: 240px; border-radius: 10px;
+      background: #000; object-fit: contain;
+    }
+    .url-row { display: flex; gap: 8px; align-items: center; }
+    .url-row input { margin: 0; font-family: monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>🥔 AloozStorage API Connection Tester</h1>
+      <p>Pic, Video এবং Zip ফাইল আপলোড করে আপনার Worker ও Telegram স্টোরেজ যাচাই করুন।</p>
+
+      <label>Worker API URL</label>
+      <input type="text" id="workerUrl" value="https://aloozstorage.alozfam.workers.dev" />
+
+      <label>Bucket API Key (sk_live_...)</label>
+      <input type="text" id="apiKey" placeholder="YOUR_BUCKET_API_KEY" />
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="sec" id="btnPing">1. Check API Connection</button>
+        <button type="button" class="sec" id="btnSaveCfg">Save Config</button>
+      </div>
+      <div id="connStatus" class="status" style="margin-top:12px">অবস্থা: কানেকশন চেক করার জন্য প্রস্তুত</div>
+    </div>
+
+    <div class="card">
+      <h1>2. Test File Uploads (Pic / Vdo / Zip)</h1>
+      <p>যেকোনো ক্যাটাগরি থেকে ফাইল বেছে আপলোড বাটনে চাপুন (সর্বোচ্চ 20 MB)।</p>
+
+      <div class="upload-grid">
+        <div class="up-box">
+          <strong>🖼️ Picture (Pic)</strong>
+          <span>JPG, PNG, WEBP, GIF</span>
+          <input type="file" id="picFile" accept="image/*" />
+          <button type="button" onclick="uploadTest('picFile', 'Picture')">Upload Pic</button>
+        </div>
+
+        <div class="up-box">
+          <strong>🎬 Video (Vdo)</strong>
+          <span>MP4, WEBM, MOV</span>
+          <input type="file" id="vdoFile" accept="video/*" />
+          <button type="button" onclick="uploadTest('vdoFile', 'Video')">Upload Vdo</button>
+        </div>
+
+        <div class="up-box">
+          <strong>📦 Archive / File (Zip)</strong>
+          <span>ZIP, RAR, PDF, Any</span>
+          <input type="file" id="zipFile" accept=".zip,.rar,.7z,*/*" />
+          <button type="button" onclick="uploadTest('zipFile', 'Zip/File')">Upload Zip</button>
+        </div>
+      </div>
+
+      <div id="results"></div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    // Load saved settings
+    if (localStorage.getItem("alooz_test_url")) $("workerUrl").value = localStorage.getItem("alooz_test_url");
+    if (localStorage.getItem("alooz_test_key")) $("apiKey").value = localStorage.getItem("alooz_test_key");
+
+    function setStatus(text, type = "") {
+      const el = $("connStatus");
+      el.textContent = text;
+      el.className = "status " + type;
+    }
+
+    $("btnSaveCfg").onclick = () => {
+      localStorage.setItem("alooz_test_url", $("workerUrl").value.trim());
+      localStorage.setItem("alooz_test_key", $("apiKey").value.trim());
+      setStatus("কনফিগারেশন ব্রাউজারে সেভ হয়েছে ✓", "ok");
+    };
+
+    $("btnPing").onclick = async () => {
+      const base = $("workerUrl").value.trim().replace(/\/+$/, "");
+      if (!base) return setStatus("আগে Worker URL দিন", "err");
+      setStatus("Worker চেক করা হচ্ছে...");
+      try {
+        const res = await fetch(base + "/");
+        const txt = await res.text();
+        if (res.ok) {
+          setStatus(`API অনলাইন আছে ✓ (Response: ${txt.slice(0, 60)})`, "ok");
+        } else {
+          setStatus(`Worker সাড়া দিয়েছে কিন্তু স্ট্যাটাস: ${res.status}`, "err");
+        }
+      } catch (e) {
+        setStatus("কানেকশন ব্যর্থ: " + e.message, "err");
+      }
+    };
+
+    async function uploadTest(inputId, label) {
+      const base = $("workerUrl").value.trim().replace(/\/+$/, "");
+      const key = $("apiKey").value.trim();
+      const file = $(inputId).files[0];
+
+      if (!base) return setStatus("Worker API URL দিন", "err");
+      if (!key) return setStatus("আগে আপনার sk_live_... API Key দিন", "err");
+      if (!file) return setStatus(`আগে একটি ${label} ফাইল সিলেক্ট করুন`, "err");
+
+      localStorage.setItem("alooz_test_url", base);
+      localStorage.setItem("alooz_test_key", key);
+      setStatus(`${label} (${file.name}) আপলোড হচ্ছে...`);
+
+      try {
+        const fd = new FormData();
+        fd.append("file", file);
+
+        const res = await fetch(base + "/v1/upload", {
+          method: "POST",
+          headers: { "X-API-Key": key },
+          body: fd
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status} Error`);
+        }
+
+        setStatus(`${label} সফলভাবে আপলোড হয়েছে ✓`, "ok");
+        renderResult(file, data);
+      } catch (e) {
+        setStatus(`${label} আপলোড ব্যর্থ: ${e.message}`, "err");
+      }
+    }
+
+    function renderResult(file, data) {
+      const box = document.createElement("div");
+      box.className = "result-item";
+
+      let previewHtml = "";
+      if (file.type.startsWith("image/")) {
+        previewHtml = `<img class="preview" src="${data.url}" alt="Uploaded Pic" />`;
+      } else if (file.type.startsWith("video/")) {
+        previewHtml = `<video class="preview" src="${data.url}" controls></video>`;
+      } else {
+        previewHtml = `<div style="font-size:13px;color:var(--accent)">📄 ফাইল সংরক্ষিত হয়েছে: <b>${file.name}</b></div>`;
+      }
+
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong style="color:var(--ok)">✓ ${file.name}</strong>
+          <span style="font-size:12px;color:var(--muted)">${(file.size / 1024).toFixed(1)} KB</span>
+        </div>
+        ${previewHtml}
+        <div class="url-row">
+          <input type="text" readonly value="${data.url}" />
+          <button type="button" onclick="copyUrl(this, '${data.url}')">Copy</button>
+          <a href="${data.url}" target="_blank"><button type="button" class="sec">Open</button></a>
+        </div>
+      `;
+      $("results").prepend(box);
+    }
+
+    async function copyUrl(btn, url) {
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        const inp = btn.parentElement.querySelector("input");
+        inp.select();
+        document.execCommand("copy");
+      }
+      const old = btn.textContent;
+      btn.textContent = "Copied ✓";
+      setTimeout(() => (btn.textContent = old), 1400);
+    }
+  </script>
+</body>
+</html>
